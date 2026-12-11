@@ -1,0 +1,337 @@
+:root {
+  --noche: #061a14;
+  --noche-2: #0b2a20;
+  --pino: #14503c;
+  --pino-claro: #1c6b50;
+  --oro: #e9c46a;
+  --oro-suave: rgba(233, 196, 106, 0.28);
+  --crema: #fbf3df;
+  --tinta: #22333b;
+  --rojo: #c1121f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--crema);
+  background:
+    radial-gradient(circle at 15% 0%, rgba(20, 80, 60, 0.6), transparent 55%),
+    radial-gradient(circle at 90% 10%, rgba(193, 18, 31, 0.18), transparent 45%),
+    linear-gradient(180deg, var(--noche) 0%, var(--noche-2) 100%);
+  background-attachment: fixed;
+}
+
+.contenedor {
+  position: relative;
+  z-index: 1;
+  width: min(1120px, 92vw);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) 0 3rem;
+}
+
+/* ---------- Cabecera ---------- */
+
+.cabecera {
+  text-align: center;
+  margin-bottom: clamp(1.8rem, 4vw, 3rem);
+}
+
+.sobre {
+  margin: 0 0 0.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--oro);
+}
+
+h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  line-height: 1.2;
+}
+
+h1 .numero {
+  display: inline-block;
+  color: var(--oro);
+  font-size: 1.35em;
+  line-height: 1;
+  text-shadow: 0 0 24px rgba(233, 196, 106, 0.35);
+}
+
+.fecha-hoy {
+  margin: 0.6rem 0 0;
+  color: rgba(251, 243, 223, 0.6);
+  font-size: 0.9rem;
+}
+
+.progreso {
+  width: min(420px, 100%);
+  height: 8px;
+  margin: 1.4rem auto 0.5rem;
+  border-radius: 999px;
+  background: rgba(251, 243, 223, 0.12);
+  overflow: hidden;
+}
+
+.progreso span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--pino-claro), var(--oro));
+  transition: width 0.6s ease;
+}
+
+.progreso-texto {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: rgba(251, 243, 223, 0.55);
+}
+
+.nota {
+  margin: 0.8rem 0 0;
+  font-size: 0.78rem;
+  color: rgba(233, 196, 106, 0.75);
+}
+
+/* ---------- Rejilla ---------- */
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.4vw, 1rem);
+}
+
+@media (min-width: 780px) {
+  .rejilla {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  .rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.casilla {
+  display: contents;
+}
+
+/* ---------- Puertas ---------- */
+
+.puerta {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0.8rem;
+  border-radius: 14px;
+  border: 1px solid var(--oro-suave);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  animation: aparecer 0.55s both;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.puerta:focus-visible {
+  outline: 3px solid var(--oro);
+  outline-offset: 3px;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Casilla cerrada */
+
+.puerta.cerrada {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.07), transparent 45%),
+    var(--pino);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 12px 24px rgba(0, 0, 0, 0.28);
+}
+
+.puerta.cerrada::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-width: 0 26px 26px 0;
+  border-style: solid;
+  border-color: transparent var(--rojo) transparent transparent;
+  opacity: 0.85;
+}
+
+.puerta.cerrada .numero {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--oro);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.puerta.cerrada .icono {
+  font-size: 0.8rem;
+  color: rgba(251, 243, 223, 0.45);
+}
+
+.puerta.cerrada .pista {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(251, 243, 223, 0.55);
+}
+
+.puerta.cerrada:enabled:hover {
+  transform: translateY(-4px) rotate(-0.6deg);
+  border-color: var(--oro);
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.38), 0 0 0 1px var(--oro-suave);
+}
+
+/* Casilla abierta */
+
+.puerta.seleccionada {
+  background: linear-gradient(165deg, #fffdf6, var(--crema));
+  color: var(--tinta);
+  border-color: var(--oro);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(233, 196, 106, 0.55);
+  cursor: default;
+}
+
+.puerta.seleccionada .numero {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.7rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #8a6d1f;
+}
+
+.puerta.seleccionada .mensaje {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(0.76rem, 1.5vw, 0.95rem);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.puerta.seleccionada .marca {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--pino);
+  color: var(--crema);
+  font-size: 0.68rem;
+}
+
+/* Casilla no disponible (año pasado sin abrir) */
+
+.puerta.cerrada:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.puerta.cerrada:disabled::before {
+  opacity: 0.4;
+}
+
+/* ---------- Pie ---------- */
+
+.pie {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  text-align: center;
+  color: rgba(251, 243, 223, 0.6);
+  font-size: 0.85rem;
+}
+
+.pie p {
+  margin: 0.35rem 0;
+}
+
+.pie .final {
+  color: var(--oro);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+}
+
+.firma {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(251, 243, 223, 0.35);
+}
+
+.vacio {
+  text-align: center;
+  padding: 3rem 1rem;
+  border: 1px dashed var(--oro-suave);
+  border-radius: 16px;
+  color: rgba(251, 243, 223, 0.7);
+}
+
+/* ---------- Nieve ---------- */
+
+.nieve {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.nieve span {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  filter: blur(0.3px);
+  animation: caer linear infinite;
+}
+
+@keyframes caer {
+  to {
+    transform: translateY(105vh) translateX(2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puerta,
+  .progreso span,
+  .nieve span {
+    animation: none !important;
+    transition: none !important;
+  }
+}

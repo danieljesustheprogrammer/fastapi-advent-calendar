@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calendario de adviento: abre una casilla cada día y descubre su mensaje.">
+  <title>Calendario de Adviento</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='estilo.css') }}">
+</head>
+<body>
+  <div class="nieve" id="nieve" aria-hidden="true"></div>
+
+  <main class="contenedor">
+    <header class="cabecera">
+      <p class="sobre">Calendario de adviento</p>
+
+      {% if r.estado == "antes" %}
+        <h1>El calendario abre el 1 de diciembre</h1>
+        <p class="fecha-hoy">Hoy, {{ r.hoy.day }} de {{ mes }} de {{ r.hoy.year }}</p>
+        <p class="nota">
+          Faltan {{ r.dias_para_diciembre }}
+          {{ "día" if r.dias_para_diciembre == 1 else "días" }} para que empiece.
+        </p>
+      {% elif r.estado == "terminado" %}
+        <h1>El calendario de {{ r.anio }} ha terminado</h1>
+        <p class="fecha-hoy">{{ r.hoy.day }} de {{ mes }} de {{ r.hoy.year }}</p>
+        <p class="nota">🎄 ¡Feliz Navidad! Nos vemos el próximo diciembre.</p>
+      {% else %}
+        <h1>
+          Faltan <span class="numero">{{ r.dias_restantes }}</span>
+          {{ "día" if r.dias_restantes == 1 else "días" }} para Navidad
+        </h1>
+        <p class="fecha-hoy">Hoy, {{ r.hoy.day }} de {{ mes }} de {{ r.hoy.year }}</p>
+      {% endif %}
+
+      {% if r.estado == "en_curso" and r.total > 0 %}
+        <div class="progreso" role="progressbar" aria-valuemin="0" aria-valuemax="{{ r.total }}"
+             aria-valuenow="{{ r.abiertas }}" aria-label="Casillas abiertas">
+          <span style="width: {{ r.progreso }}%"></span>
+        </div>
+        <p class="progreso-texto">{{ r.abiertas }} de {{ r.total }} casillas abiertas</p>
+
+        <p class="nota">
+          {% if r.total == 24 %}
+            Mostrando el calendario completo: 24 casillas.
+          {% else %}
+            Mostrando las {{ r.total }} casillas que faltan hasta Navidad.
+          {% endif %}
+        </p>
+      {% endif %}
+    </header>
+
+    {% if r.puertas %}
+      <section class="rejilla" aria-label="Casillas del calendario">
+        {% for p in r.puertas %}
+          <form class="casilla" method="post" action="/puertas/{{ p.dia }}/seleccionar">
+            <button type="submit"
+                    class="puerta {{ 'seleccionada' if p.seleccionado else 'cerrada' }}"
+                    style="animation-delay: {{ loop.index0 * 22 }}ms"
+                    {% if p.seleccionado %}disabled aria-label="Casilla {{ p.dia }}, abierta"{% else %}aria-label="Abrir casilla {{ p.dia }}"{% endif %}>
+              <span class="numero">{{ "%02d"|format(p.dia) }}</span>
+
+              {% if p.seleccionado %}
+                <span class="mensaje">{{ p.mensaje }}</span>
+                <span class="marca" aria-hidden="true">✓</span>
+              {% else %}
+                <span class="icono" aria-hidden="true">✦</span>
+                <span class="pista">Abrir</span>
+              {% endif %}
+            </button>
+          </form>
+        {% endfor %}
+      </section>
+    {% else %}
+      {% if r.estado == "antes" %}
+        <p class="vacio">El calendario todavía no está abierto. Vuelve el 1 de diciembre.</p>
+      {% elif r.estado == "terminado" %}
+        <p class="vacio">🎄 El calendario de {{ r.anio }} ya terminó. ¡Feliz Navidad!</p>
+      {% elif r.sin_datos %}
+        <p class="vacio">No hay casillas disponibles para hoy.</p>
+      {% else %}
+        <p class="vacio">No quedan casillas por abrir en el calendario de {{ r.anio }}.</p>
+      {% endif %}
+    {% endif %}
+
+    <footer class="pie">
+      {% if r.estado == "antes" %}
+        <p>El calendario de adviento empieza el 1 de diciembre.</p>
+      {% elif r.estado == "terminado" %}
+        <p class="final">🎄 No quedan días de adviento este año. ¡Hasta el próximo diciembre!</p>
+      {% elif r.total > 0 and r.abiertas == r.total %}
+        <p class="final">🎄 Has abierto todas las casillas disponibles. ¡Feliz Navidad!</p>
+      {% else %}
+        <p>Abre las casillas en el orden que quieras: cada una guarda su mensaje.</p>
+      {% endif %}
+      <p class="firma">FastAPI · SQLAlchemy · Jinja2</p>
+    </footer>
+  </main>
+
+  <script>
+    const contenedor = document.getElementById("nieve");
+    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (contenedor && !sinMovimiento) {
+      for (let i = 0; i < 45; i++) {
+        const copo = document.createElement("span");
+        const tamano = 2 + Math.random() * 5;
+        copo.style.left = `${Math.random() * 100}%`;
+        copo.style.width = `${tamano}px`;
+        copo.style.height = `${tamano}px`;
+        copo.style.opacity = 0.25 + Math.random() * 0.55;
+        copo.style.animationDuration = `${9 + Math.random() * 14}s`;
+        copo.style.animationDelay = `${-Math.random() * 20}s`;
+        contenedor.appendChild(copo);
+      }
+    }
+  </script>
+</body>
+</html>
