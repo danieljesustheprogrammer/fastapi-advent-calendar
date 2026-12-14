@@ -94,15 +94,6 @@ def dias_para_diciembre(hoy: date) -> int:
     return (date(hoy.year, 12, 1) - hoy).days
 
 
-def seleccionar_visibles(puertas: list[Puerta], hoy: date) -> list[Puerta]:
-    """Deja a la vista solo las casillas de los días que faltan para Navidad.
-
-    Del 1 al 24 de diciembre se muestran las casillas desde el día actual hasta
-    el 24: si hoy es 10 de diciembre, aparecen 15 (10, 11, ..., 24).
-    """
-    return [p for p in puertas if p.dia >= hoy.day]
-
-
 def construir_resumen(db: Session, hoy: date | None = None) -> Resumen:
     hoy = hoy or hoy_local()
     estado = estado_calendario(hoy)
@@ -110,7 +101,9 @@ def construir_resumen(db: Session, hoy: date | None = None) -> Resumen:
     guardadas = list(db.scalars(
         select(Puerta).where(Puerta.anio == hoy.year).order_by(Puerta.dia)
     ))
-    puertas = seleccionar_visibles(guardadas, hoy) if estado == "en_curso" else []
+    # En temporada se muestran todas las casillas guardadas, sin filtrar por
+    # la fecha: el número de casillas queda fijado al crearse el calendario.
+    puertas = guardadas if estado == "en_curso" else []
     abiertas = sum(1 for p in puertas if p.seleccionado)
     total = len(puertas)
 
@@ -129,11 +122,12 @@ def construir_resumen(db: Session, hoy: date | None = None) -> Resumen:
 
 
 def asegurar_calendario(db: Session, hoy: date | None = None) -> None:
-    """Crea las puertas restantes si es diciembre y el año aún no tiene ninguna.
+    """Crea las casillas una sola vez, según los días que faltan para Navidad.
 
-    Solo se crean las puertas desde el día actual hasta el 24. Al ser un
-    conjunto que solo se reduce con los días, las siguientes jornadas ya no
-    necesitan insertar nada. Es idempotente.
+    Al inicializar el calendario del año se crean únicamente las casillas desde
+    el día actual hasta el 24: si faltan 14 días, se crean 14. Si el año ya
+    tiene casillas, no se crean ni se eliminan; se conservan todas y se
+    muestran siempre, aunque pasen los días. Es idempotente.
     """
     hoy = hoy or hoy_local()
     if estado_calendario(hoy) != "en_curso":

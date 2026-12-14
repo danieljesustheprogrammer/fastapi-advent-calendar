@@ -13,7 +13,6 @@ from .calendario import (
     estado_calendario,
     hoy_local,
     navidad_mas_cercana,
-    seleccionar_visibles,
 )
 
 __all__ = [
@@ -29,5 +28,4 @@ __all__ = [
     "estado_calendario",
     "hoy_local",
     "navidad_mas_cercana",
-    "seleccionar_visibles",
 ]

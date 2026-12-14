@@ -13,9 +13,11 @@ aplicación sigue respondiendo, pero no crea ni muestra casillas:
     - antes del 1 de diciembre: página de espera con cuenta atrás.
     - del 25 al 31 de diciembre: página de cierre.
 
-Las casillas se crean una sola vez por año, al primer arranque o petición de
-diciembre, y solo las que van desde el día actual hasta el 24. Como ese
-conjunto solo se reduce con el paso de los días, no hacen falta más inserciones.
+Las casillas se crean una sola vez por año, al inicializar la base de datos: se
+crean únicamente las que van desde el día actual hasta el 24, es decir, tantas
+como días faltan para Navidad. Si la base de datos ya tiene casillas, no se
+crean ni se eliminan: la página muestra siempre todas las que existen, aunque
+pasen los días. Así, si al crearse faltaban 14 días, siempre aparecerán 14.
 """
 
 from __future__ import annotations

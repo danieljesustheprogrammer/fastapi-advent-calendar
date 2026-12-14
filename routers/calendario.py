@@ -26,7 +26,7 @@ templates = Jinja2Templates(directory="templates")
 
 
 def db_calendario(db: Session = Depends(get_db)) -> Session:
-    """Garantiza que el calendario del año exista antes de atender la petición."""
+    """Crea las casillas del año solo si aún no existen."""
     asegurar_calendario(db)
     return db
 
