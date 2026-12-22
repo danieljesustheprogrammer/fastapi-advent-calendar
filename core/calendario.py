@@ -6,10 +6,10 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
-from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from crud import puertas as crud_puertas
 from models import Puerta
 
 FRASES: tuple[str, ...] = (
@@ -98,9 +98,7 @@ def construir_resumen(db: Session, hoy: date | None = None) -> Resumen:
     hoy = hoy or hoy_local()
     estado = estado_calendario(hoy)
 
-    guardadas = list(db.scalars(
-        select(Puerta).where(Puerta.anio == hoy.year).order_by(Puerta.dia)
-    ))
+    guardadas = crud_puertas.listar_por_anio(db, hoy.year)
     # En temporada se muestran todas las casillas guardadas, sin filtrar por
     # la fecha: el número de casillas queda fijado al crearse el calendario.
     puertas = guardadas if estado == "en_curso" else []
@@ -133,15 +131,14 @@ def asegurar_calendario(db: Session, hoy: date | None = None) -> None:
     if estado_calendario(hoy) != "en_curso":
         return
 
-    existentes = db.scalar(
-        select(func.count()).select_from(Puerta).where(Puerta.anio == hoy.year)
-    )
+    existentes = crud_puertas.contar_por_anio(db, hoy.year)
     if existentes:
         return
 
-    db.add_all(
-        Puerta(anio=hoy.year, dia=dia, mensaje=FRASES[dia - 1])
-        for dia in range(hoy.day, NUM_PUERTAS + 1)
+    crud_puertas.crear_casillas(
+        db,
+        hoy.year,
+        ((dia, FRASES[dia - 1]) for dia in range(hoy.day, NUM_PUERTAS + 1)),
     )
     try:
         db.commit()

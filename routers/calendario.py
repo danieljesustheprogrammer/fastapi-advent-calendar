@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from core import (
@@ -18,8 +15,8 @@ from core import (
     estado_calendario,
     hoy_local,
 )
+from crud import puertas as crud_puertas
 from database import get_db
-from models import Puerta
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
@@ -55,25 +52,12 @@ def seleccionar(dia: int, db: Session = Depends(db_calendario)) -> RedirectRespo
     if not 1 <= dia <= NUM_PUERTAS:
         raise HTTPException(status_code=404, detail="Esa casilla no existe.")
 
-    # UPDATE condicionado: si ya estaba seleccionada, no cambia nada.
-    resultado = db.execute(
-        update(Puerta)
-        .where(
-            Puerta.anio == hoy.year,
-            Puerta.dia == dia,
-            Puerta.seleccionado.is_(False),
-        )
-        .values(seleccionado=True, seleccionado_en=datetime.now(timezone.utc))
-    )
-    afectadas = resultado.rowcount
+    # El UPDATE condicionado vive en el CRUD; aquí solo se traduce a HTTP.
+    abierta_ahora = crud_puertas.abrir(db, hoy.year, dia)
     db.commit()
 
-    if afectadas == 0:
-        existe = db.scalar(
-            select(Puerta.id).where(Puerta.anio == hoy.year, Puerta.dia == dia)
-        )
-        if existe is None:
-            raise HTTPException(status_code=404, detail="Esa casilla no existe.")
+    if not abierta_ahora and not crud_puertas.existe(db, hoy.year, dia):
+        raise HTTPException(status_code=404, detail="Esa casilla no existe.")
 
     return RedirectResponse(url="/", status_code=303)
 
